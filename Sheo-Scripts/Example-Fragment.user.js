@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Example Fragment
 // @namespace    http://tampermonkey.net/
-// @version      1.0
+// @version      1.1
 // @description  Open the troop effectivity calculator as a floating window on Illyriad
 // @match        *://*.illyriad.co.uk/*
 // @match        *://elgea.illyriad.co.uk/*
@@ -107,34 +107,57 @@
     }
 
 function addMilitaryButton() {
-    if (document.getElementById('troop-calc-btn')) return;
+    // Military Overview – after Unit Pool fieldset
+    if (!document.getElementById('troop-calc-btn')) {
+        const legends = document.querySelectorAll('fieldset legend');
+        const poolLegend = Array.from(legends).find(leg => /unit\s*pool/i.test(leg.textContent || ''));
+        if (poolLegend) {
+            const fieldset = poolLegend.closest('fieldset');
+            if (fieldset) {
+                const btn = document.createElement('button');
+                btn.id = 'troop-calc-btn';
+                btn.textContent = 'Troop Efficiency';
+                btn.style.cssText = `
+                    margin: 10px 0 4px 0;
+                    padding: 6px 12px;
+                    background: #cc0000;
+                    color: #fff;
+                    border: 1px solid #990000;
+                    border-radius: 4px;
+                    cursor: pointer;
+                    font-size: 13px;
+                    display: block;
+                `;
+                btn.onclick = openCalculator;
+                fieldset.parentNode.insertBefore(btn, fieldset.nextSibling);
+            }
+        }
+    }
 
-    const legends = document.querySelectorAll('fieldset legend');
-    const poolLegend = Array.from(legends).find(leg => /unit\s*pool/i.test(leg.textContent || ''));
-    if (!poolLegend) return;
+    // Military Orders page – above the minimap
+    if (!document.getElementById('troop-calc-btn-orders')) {
+        const minimap = document.querySelector('#minimap, .minimap, canvas, #mapCanvas, [id*="map"], [class*="map"]');
+        if (minimap) {
+            const btn = document.createElement('button');
+            btn.id = 'troop-calc-btn-orders';
+            btn.textContent = 'Troop Efficiency';
+            btn.style.cssText = `
+                margin: 0 0 10px 0;
+                padding: 6px 12px;
+                background: #cc0000;
+                color: #fff;
+                border: 1px solid #990000;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 13px;
+                display: block;
+            `;
+            btn.onclick = openCalculator;
 
-    const fieldset = poolLegend.closest('fieldset');
-    if (!fieldset) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'troop-calc-btn';
-    btn.textContent = 'Troop Efficiency';
-    btn.style.cssText = `
-        margin: 10px 0 4px 0;
-        padding: 6px 12px;
-        background: #cc0000;
-
-        color: #fff;
-        border: 1px solid #990000;
-        border-radius: 4px;
-        cursor: pointer;
-        font-size: 13px;
-        display: block;
-    `;
-btn.onclick = openCalculator;
-
-// Place the button after the entire Unit Pool fieldset
-fieldset.parentNode.insertBefore(btn, fieldset.nextSibling);
+            // Insert the button directly above the minimap
+            minimap.parentNode.insertBefore(btn, minimap);
+        }
+    }
 }
 
     GM_registerMenuCommand('Open Troop Efficiency Calculator', openCalculator);
